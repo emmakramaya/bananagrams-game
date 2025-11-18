@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Bananagrams Board</title>
+<style>
+    body {
+        margin: 0;
+        background: #f4f4f4;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+
+    #board {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        background-size: 40px 40px;
+        background-image: linear-gradient(to right, #ddd 1px, transparent 1px),
+                          linear-gradient(to bottom, #ddd 1px, transparent 1px);
+    }
+
+    .tile {
+        width: 40px;
+        height: 40px;
+        background: #fffbe6;
+        border: 1px solid #d3c28f;
+        border-radius: 4px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 22px;
+        font-weight: bold;
+        position: absolute;
+        cursor: grab;
+        user-select: none;
+        box-shadow: 0 2px 3px rgba(0,0,0,0.2);
+    }
+
+    #shuffle-btn {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 1000;
+        padding: 10px 15px;
+        background: #ffdd55;
+        border: 1px solid #c4a732;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<button id="shuffle-btn">Shuffle Tiles</button>
+<div id="board"></div>
+
+<script>
+    // Letter frequency similar to Bananagrams (simplified)
+    const LETTERS = {
+        A: 9, B: 2, C: 2, D: 4, E: 12, F: 2, G: 3, H: 2, I: 9,
+        J: 1, K: 1, L: 4, M: 2, N: 6, O: 8, P: 2, Q: 1, R: 6,
+        S: 4, T: 6, U: 4, V: 2, W: 2, X: 1, Y: 2, Z: 1
+    };
+
+    const board = document.getElementById("board");
+
+    function createTiles() {
+        let x = 50;
+        let y = 100;
+
+        for (const [letter, count] of Object.entries(LETTERS)) {
+            for (let i = 0; i < count; i++) {
+                const tile = document.createElement("div");
+                tile.className = "tile";
+                tile.textContent = letter;
+                
+                tile.style.left = `${x}px`;
+                tile.style.top = `${y}px`;
+
+                x += 45;
+                if (x > window.innerWidth - 50) {
+                    x = 50;
+                    y += 50;
+                }
+
+                makeDraggable(tile);
+                board.appendChild(tile);
+            }
+        }
+    }
+
+    function makeDraggable(tile) {
+        let offsetX, offsetY;
+
+        tile.addEventListener("mousedown", (e) => {
+            tile.style.cursor = "grabbing";
+            offsetX = e.clientX - tile.offsetLeft;
+            offsetY = e.clientY - tile.offsetTop;
+
+            function moveHandler(e) {
+                tile.style.left = (e.clientX - offsetX) + "px";
+                tile.style.top = (e.clientY - offsetY) + "px";
+            }
+
+            function upHandler() {
+                document.removeEventListener("mousemove", moveHandler);
+                document.removeEventListener("mouseup", upHandler);
+                tile.style.cursor = "grab";
+            }
+
+            document.addEventListener("mousemove", moveHandler);
+            document.addEventListener("mouseup", upHandler);
+        });
+    }
+
+    function shuffleTiles() {
+        const tiles = document.querySelectorAll(".tile");
+        tiles.forEach(tile => {
+            tile.style.left = Math.random() * (window.innerWidth - 60) + "px";
+            tile.style.top = Math.random() * (window.innerHeight - 60) + "px";
+        });
+    }
+
+    document.getElementById("shuffle-btn").addEventListener("click", shuffleTiles);
+
+    createTiles();
+</script>
+
+</body>
+</html>
